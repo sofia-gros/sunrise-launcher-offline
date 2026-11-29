@@ -80,9 +80,11 @@ pub(crate) enum JobAct {
     StopNativeBuild,
     /// Cancels a build switch (`true`) or a provider switch.
     CancelSwitch(bool),
+    CancelHorizonImport,
     ShowNativeBuild,
     ShowSwitch(bool),
     ShowLauncherUpdate,
+    ShowHorizonImport,
     Go(Page),
 }
 
@@ -119,12 +121,18 @@ impl Launcher {
     /// The game build's download, its preparation and the game starting.
     fn game_jobs(&self, jobs: &mut Vec<Job>) {
         let downloading = self.switch_download();
-        if let Some((tag, fraction)) = self
+        if let Some((tag, phase)) = self
             .installing
             .as_ref()
             .filter(|(tag, _)| downloading != Some(tag.as_str()))
         {
             let stopping = self.install_stop.as_ref().is_some_and(|s| s.is_stopped());
+            let stage: InstallProgress = (*phase).into();
+            let step = if stopping {
+                tr("Stopping…").into()
+            } else {
+                step_name(stage)
+            };
             let job = Job::new(
                 "install",
                 trf(
@@ -132,12 +140,11 @@ impl Launcher {
                     &[("build", &crate::sheets::build_name(tag))],
                 ),
             )
-            .step(if stopping {
-                tr("Stopping…")
-            } else {
-                tr("Downloading")
-            })
-            .measured(*fraction);
+            .step(step);
+            let job = match stage_fraction(stage) {
+                Some(fraction) => job.measured(fraction),
+                None => job,
+            };
             jobs.push(match self.install_stop {
                 Some(_) => job.stop(JobAct::StopGameDownload, stopping),
                 None => job,
@@ -309,8 +316,29 @@ impl Launcher {
                 Job::new("import", tr("Importing a game build")).show(JobAct::Go(Page::Settings)),
             );
         }
-        if self.storage_pending && self.storage_clearing {
+        if self.ui.settings.storage_clearing() {
             jobs.push(Job::new("clear", tr("Clearing downloads")).show(JobAct::Go(Page::Settings)));
+        }
+        if let Some(running) = &self.ui.sheets.horizon_import.running {
+            let finishing = running.progress.step == sunrise_launcher::carry_over::Step::Finishing;
+            let step = if running.cancelling {
+                tr("Cancelling…").to_string()
+            } else {
+                crate::sheets::horizon_import::progress_label(&running.progress)
+            };
+            let mut job = Job::new("horizon-import", tr("Importing from Horizon"))
+                .step(step)
+                .show(JobAct::ShowHorizonImport);
+            if let Some((fraction, _)) =
+                crate::sheets::horizon_import::progress_fraction(&running.progress)
+            {
+                job = job.measured(fraction);
+            }
+            jobs.push(if finishing {
+                job
+            } else {
+                job.stop(JobAct::CancelHorizonImport, running.cancelling)
+            });
         }
         if let Some((what, line)) = self.servers.job() {
             let job = Job::new("server", what).show(JobAct::Go(Page::Hosting));
@@ -334,9 +362,11 @@ impl Launcher {
             JobAct::StopNativeBuild => self.stop_build(),
             JobAct::CancelSwitch(true) => self.cancel_switch(),
             JobAct::CancelSwitch(false) => self.cancel_provider_switch(),
+            JobAct::CancelHorizonImport => self.cancel_horizon_import(),
             JobAct::ShowNativeBuild => self.build_all(),
             JobAct::ShowSwitch(build) => self.show_switch(build),
             JobAct::ShowLauncherUpdate => self.open_sheet(crate::sheets::Sheet::LauncherUpdate),
+            JobAct::ShowHorizonImport => self.open_horizon_import(),
             JobAct::Go(page) => self.navigate(page),
         }
     }

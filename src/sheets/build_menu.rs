@@ -216,9 +216,33 @@ impl Launcher {
             return div().id("alt-profile-menu");
         };
         let home = instance.home.clone();
+        let resolved = self
+            .version_of(instance)
+            .map(|tag| backend::builtins::resolve(&backend::version_dir(tag), &home))
+            .unwrap_or_default();
+        let mut body = div().flex().flex_col().gap(px(10.));
+        if let Some(error) = resolved.error {
+            body = body.child(extras_error(error, cx));
+        } else if resolved.extras.is_empty() {
+            body = body.child(extras_placeholder().px(px(10.)));
+        } else {
+            // Only the extras list scrolls when the window is short: the heading and the
+            // profile folder row stay in view, matching build_sheet and account_menu.
+            body = body
+                .child(
+                    div()
+                        .flex_none()
+                        .px(px(10.))
+                        .text_size(px(tokens::CAPTION))
+                        .text_color(rgb(palette().muted))
+                        .child(tr("SUNRISE EXTRAS")),
+                )
+                .child(extras_list(resolved.extras, &home, cx));
+        }
         let folder = div()
             .id("alt-profile-folder")
             .reach()
+            .flex_none()
             .flex()
             .items_center()
             .gap(px(12.))
@@ -241,12 +265,8 @@ impl Launcher {
                 crate::toast::open(cx, &home);
                 cx.notify();
             }));
-        let body = div()
-            .flex()
-            .flex_col()
-            .gap(px(10.))
-            .child(extras().px(px(10.)))
-            .child(div().h(px(1.)).bg(rgb(palette().line)))
+        let body = body
+            .child(div().flex_none().h(px(1.)).bg(rgb(palette().line)))
             .child(folder);
         let at = self.ui.home.menu_at();
         self.popover(("alt-profile-menu", "alt-profile-menu-body"), body, at, cx)
@@ -295,7 +315,8 @@ impl Launcher {
                     .p(px(14.))
                     .rounded(crate::tokens::r(crate::tokens::R_CARD))
                     .border_1()
-                    .border_color(palette().input_edge())
+                    // The soft edge every sheet and picker has, not a light outline.
+                    .border_color(rgb(palette().divider))
                     .bg(rgb(palette().raised))
                     .text_color(rgb(palette().text))
                     .on_mouse_down(MouseButton::Left, |_: &MouseDownEvent, _, cx| {
@@ -305,8 +326,8 @@ impl Launcher {
     }
 }
 
-/// Sunrise Extras' switch, shown off and dim: it arrives with the build that supports it.
-fn extras() -> Div {
+/// Sunrise Extras' switch, shown off and dim when the selected build has no staged built-ins.
+fn extras_placeholder() -> Div {
     div()
         .flex()
         .items_start()
@@ -329,16 +350,123 @@ fn extras() -> Div {
                         )),
                 ),
         )
+        .child(extra_switch_pill(false, true))
+}
+
+fn extras_error(error: String, cx: &mut Context<Launcher>) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(6.))
+        .px(px(10.))
         .child(
             div()
-                .mt(px(2.))
-                .flex_none()
-                .w(px(34.))
-                .h(px(20.))
-                .rounded_full()
-                .border_1()
-                .border_color(rgb(palette().line)),
+                .text_size(px(tokens::CAPTION))
+                .text_color(rgb(palette().muted))
+                .child(tr("SUNRISE EXTRAS")),
         )
+        .child(build_menu_error(error, |whole| {
+            button("alt-extras-error-details", tr("Details")).on_click(cx.listener(
+                move |this, _: &ClickEvent, _, cx| {
+                    this.open_notice(whole.clone(), None);
+                    cx.notify();
+                },
+            ))
+        }))
+}
+
+fn extra_switch_pill(on: bool, locked: bool) -> Div {
+    let knob = div().size(px(14.)).rounded_full().bg(rgb(if on {
+        palette().background
+    } else {
+        palette().muted
+    }));
+    div()
+        .mt(px(2.))
+        .flex_none()
+        .w(px(34.))
+        .h(px(20.))
+        .px(px(2.))
+        .flex()
+        .items_center()
+        .when(on, |d| d.justify_end().bg(rgb(palette().text)))
+        .when(!on, |d| d.justify_start())
+        .rounded_full()
+        .border_1()
+        .border_color(rgb(if on { palette().text } else { palette().line }))
+        .when(locked, |d| d.opacity(0.5))
+        .child(knob)
+}
+
+fn extras_list(
+    rows: Vec<backend::builtins::ExtraRow>,
+    home: &std::path::Path,
+    cx: &mut Context<Launcher>,
+) -> Stateful<Div> {
+    let mut list = div()
+        .id("alt-profile-extras")
+        .flex()
+        .flex_col()
+        .gap(px(4.))
+        .min_h_0()
+        .overflow_y_scroll()
+        .track_scroll(&crate::frame::scrolls("profile-extras"));
+    for (index, row) in rows.into_iter().enumerate() {
+        let locked = !row.required_by.is_empty();
+        let subtitle = if locked {
+            Some(trf(
+                "Required by {mods}",
+                &[("mods", &row.required_by.join(", "))],
+            ))
+        } else {
+            row.description.clone()
+        };
+        let mut item = div()
+            .id(("alt-extra", index))
+            .flex_none()
+            .flex()
+            .items_start()
+            .justify_between()
+            .gap(px(12.))
+            .p(px(10.))
+            .rounded(crate::tokens::r(crate::tokens::R_CONTROL))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_col()
+                    .child(div().text_size(px(tokens::BODY)).child(row.name))
+                    .children(subtitle.map(|text| {
+                        div()
+                            .text_size(px(tokens::SMALL))
+                            .text_color(rgb(palette().muted))
+                            .child(text)
+                    })),
+            )
+            .child(extra_switch_pill(row.enabled, locked));
+        if locked {
+            item = item.cursor_default();
+        } else {
+            let row_home = home.to_owned();
+            let row_id = row.id;
+            let next = !row.enabled;
+            item = item
+                .reach()
+                .cursor_pointer()
+                .hover(|d| d.bg(rgb(palette().hover)))
+                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    if let Err(err) = backend::builtins::set_enabled(&row_home, &row_id, next) {
+                        this.open_notice(err.to_string(), None);
+                    } else {
+                        this.mods_refresh();
+                    }
+                    cx.notify();
+                }));
+        }
+        list = list.child(item);
+    }
+    list
 }
 
 /// The pinned preview has room for two lines. Every error can open in the scrollable notice.

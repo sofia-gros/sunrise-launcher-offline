@@ -46,6 +46,10 @@ pub(super) struct InstalledRows {
         std::collections::HashMap<String, sunrise_launcher::managed_play::HeldReason>,
     /// Held local or source mods: their switch checks their exact bytes again.
     pub(super) local_holds: HashSet<String>,
+    /// Pure built-in libraries (`library = true`) currently required by an enabled mod.
+    pub(super) required_libraries: Vec<sunrise_launcher::backend::builtins::RequiredLibrary>,
+    /// Dependency-resolution error while resolving built-ins for this profile.
+    pub(super) builtins_error: Option<String>,
 }
 
 #[derive(Debug)]
@@ -57,7 +61,11 @@ pub(super) enum InstalledReadError {
 pub(super) type InstalledRead = Result<Option<(InstalledRows, Option<String>)>, InstalledReadError>;
 
 impl InstalledRows {
-    pub(super) fn read(home: &Path) -> InstalledRead {
+    pub(super) fn read(
+        home: &Path,
+        profile: native_mods::Profile,
+        base: Option<&str>,
+    ) -> InstalledRead {
         use sunrise_launcher::managed_play::{try_display_active, DisplayActiveError};
 
         // Resolve the hard game journal before the advisory or the visible rows.
@@ -69,27 +77,7 @@ impl InstalledRows {
             .map_err(InstalledReadError::Other)?
             .entries;
         // Display metadata only; catalogue status and action authority still use their own proofs.
-        let mut archives: HashMap<_, _> = entries
-            .iter()
-            .filter(|entry| entry.source == SourceId::Sunrise && entry.kind == Kind::Mod)
-            .filter_map(|entry| {
-                let id = sunrise::mod_id(entry)?;
-                let package =
-                    sunrise_launcher_smod::manifest::Package::read(&entry.path(home)?).ok()?;
-                let manifest = package.manifest;
-                (manifest.id == id).then(|| {
-                    (
-                        entry.file.clone(),
-                        ArchiveDisplay {
-                            name: manifest.name,
-                            authors: manifest.authors,
-                            version: manifest.version,
-                            icon: package.icon.as_ref().map(package_image),
-                        },
-                    )
-                })
-            })
-            .collect();
+        let mut archives = read_archives(home, &entries);
         let local = read_local(home, &mut archives);
         let enabled = enabled_ids(home, &entries, &local);
         let chosen = sunrise::chosen(home);
@@ -114,9 +102,17 @@ impl InstalledRows {
             })
             .map(|hold| hold.id().to_owned())
             .collect();
-        let unbuilt = native_status::pending(home, active.as_ref())
+        let unbuilt = native_status::pending_for(home, active.as_ref(), profile, base)
             .into_iter()
             .collect();
+        let resolved_builtins = base
+            .map(|tag| {
+                sunrise_launcher::backend::builtins::resolve(
+                    &sunrise_launcher::backend::version_dir(tag),
+                    home,
+                )
+            })
+            .unwrap_or_default();
         Ok(Some((
             Self {
                 entries,
@@ -128,6 +124,8 @@ impl InstalledRows {
                 unbuilt,
                 switch_held,
                 local_holds,
+                required_libraries: resolved_builtins.libraries,
+                builtins_error: resolved_builtins.error,
             },
             backup_notice,
         )))
@@ -234,6 +232,30 @@ impl InstalledRefresh<'_> {
 
 fn package_image(icon: &sunrise_launcher_smod::icon::Icon) -> std::sync::Arc<gpui::Image> {
     gpui::Image::from_bytes(gpui::ImageFormat::Png, icon.bytes().to_vec()).into()
+}
+
+fn read_archives(home: &Path, entries: &[Entry]) -> HashMap<String, ArchiveDisplay> {
+    entries
+        .iter()
+        .filter(|entry| entry.source == SourceId::Sunrise && entry.kind == Kind::Mod)
+        .filter_map(|entry| {
+            let id = sunrise::mod_id(entry)?;
+            let package =
+                sunrise_launcher_smod::manifest::Package::read(&entry.path(home)?).ok()?;
+            let manifest = package.manifest;
+            (manifest.id == id).then(|| {
+                (
+                    entry.file.clone(),
+                    ArchiveDisplay {
+                        name: manifest.name,
+                        authors: manifest.authors,
+                        version: manifest.version,
+                        icon: package.icon.as_ref().map(package_image),
+                    },
+                )
+            })
+        })
+        .collect()
 }
 
 /// The mods placed by hand in `home`: every package is opened and read.

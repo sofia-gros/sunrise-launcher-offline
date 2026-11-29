@@ -329,7 +329,7 @@ impl Launcher {
         let rows = self.rows();
         let chosen: Vec<String> = rows
             .iter()
-            .filter(|r| r.local.is_none() && r.on && self.mods_state.selection.contains(&r.id))
+            .filter(|r| r.selectable_archive() && r.on && self.mods_state.selection.contains(&r.id))
             .map(|r| r.id.clone())
             .collect();
         if chosen.is_empty() {

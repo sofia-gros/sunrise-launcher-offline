@@ -73,10 +73,21 @@ impl Launcher {
         self.mods_load_page(id, Page::Installed, Some(installed));
     }
 
-    /// The page of a mod just removed from `home` has nothing left to show: go back to where it
-    /// was opened from.
+    /// Clear removed mods from the current profile's selection, force an immediate snapshot
+    /// refresh, and leave a removed mod's page.
     pub(crate) fn mods_leave_removed(&mut self, home: &Path, ids: &[String]) {
-        if self.ui.page != Page::Project || self.mods_home() != home {
+        if self.mods_home() != home {
+            return;
+        }
+        for id in ids {
+            self.mods_state.selection.remove(id);
+        }
+        if let Some(snapshot) = &mut self.mods_state.snapshot {
+            if snapshot.home == home {
+                snapshot.key.clear();
+            }
+        }
+        if self.ui.page != Page::Project {
             return;
         }
         let gone = self.mods_state.open.as_ref().is_some_and(|open| {
@@ -109,7 +120,7 @@ impl Launcher {
             return false;
         }
         let home = self.mods_home();
-        let key = self.mods_state.fingerprints.read(&home, None, now);
+        let (key, _, _) = self.mods_snapshot_key(&home, now);
         self.mods_state
             .snapshot
             .as_ref()

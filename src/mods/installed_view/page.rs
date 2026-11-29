@@ -323,11 +323,8 @@ impl Launcher {
                 );
                 let off = bulk(
                     "alt-bulk-off",
-                    trf(
-                        "Turn off {count}",
-                        &[("count", &registry_selected.to_string())],
-                    ),
-                    registry_selected > 0,
+                    trf("Turn off {count}", &[("count", &n_sel.to_string())]),
+                    n_sel > 0,
                     false,
                 );
                 let upd = bulk(
@@ -372,7 +369,7 @@ impl Launcher {
                     } else {
                         on
                     })
-                    .child(if !busy && registry_selected > 0 {
+                    .child(if !busy && n_sel > 0 {
                         off.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.bulk_off();
                             cx.notify();
@@ -485,6 +482,7 @@ impl Launcher {
                     .child(muted(tr("No mods match this search or filter."))),
             );
         }
+        list = list.children(self.required_libraries_section());
         let hidden = self
             .mods_state
             .snapshot
@@ -565,5 +563,82 @@ impl Launcher {
             }
         }));
         (rows, labels)
+    }
+
+    fn required_libraries_section(&self) -> Option<Div> {
+        let snap = self.mods_state.snapshot.as_ref()?;
+        let libs = &snap.required_libraries;
+        let error = snap.builtins_error.as_deref();
+        if libs.is_empty() && error.is_none() {
+            return None;
+        }
+        let mut section = div()
+            .flex()
+            .flex_col()
+            .border_t_1()
+            .border_color(palette().rule())
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .px(px(14.))
+                    .min_h(px(tokens::FIELD))
+                    .bg(c(palette().background))
+                    .child(
+                        div()
+                            .text_size(px(tokens::CAPTION))
+                            .text_color(c(palette().muted))
+                            .child(tr("REQUIRED LIBRARIES")),
+                    ),
+            );
+        if let Some(error) = error {
+            section = section.child(
+                div()
+                    .px(px(14.))
+                    .py(px(10.))
+                    .border_t_1()
+                    .border_color(palette().rule())
+                    .text_size(px(tokens::SMALL))
+                    .text_color(c(palette().danger))
+                    .child(crate::selectable::selectable(error.to_owned())),
+            );
+        }
+        for lib in libs {
+            let required = trf(
+                "Required by {mods}",
+                &[("mods", &lib.required_by.join(", "))],
+            );
+            section = section.child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .gap(px(12.))
+                    .px(px(14.))
+                    .py(px(10.))
+                    .border_t_1()
+                    .border_color(palette().rule())
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .flex()
+                            .flex_col()
+                            .gap(px(2.))
+                            .child(
+                                div()
+                                    .flex()
+                                    .items_baseline()
+                                    .gap(px(8.))
+                                    .child(
+                                        div().text_size(px(tokens::BODY)).child(lib.name.clone()),
+                                    )
+                                    .child(muted(lib.version.clone())),
+                            )
+                            .child(muted(required)),
+                    ),
+            );
+        }
+        Some(section)
     }
 }

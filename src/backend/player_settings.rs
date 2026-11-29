@@ -232,6 +232,9 @@ pub struct Settings {
     /// Show names alongside game profiles in the sidebar. Starts collapsed.
     #[serde(default)]
     pub sidebar_expanded: bool,
+    /// The player has answered the one-time Horizon data import offer ("Import" or "Not now").
+    #[serde(default)]
+    pub horizon_import_prompted: bool,
     /// Developer options (hidden in upstream): offline names play without an account that
     /// owns the game, in the window only (`account::Accounts::play_as_player`,
     /// `account::launch_for_game`). Never a download: the game still comes from the player's
@@ -386,12 +389,11 @@ impl Settings {
                     fields.remove(key);
                 }
             }
-            // A sidebar choice that isn't yes or no starts collapsed, not a reason to lose the rest.
-            if fields
-                .get("sidebar_expanded")
-                .is_some_and(|v| !v.is_boolean())
-            {
-                fields.remove("sidebar_expanded");
+            // A boolean flag that isn't yes or no falls back to false, not a reason to lose the rest.
+            for key in ["sidebar_expanded", "horizon_import_prompted"] {
+                if fields.get(key).is_some_and(|v| !v.is_boolean()) {
+                    fields.remove(key);
+                }
             }
             // A bad dismissal should only restore the full update control.
             if fields

@@ -53,8 +53,14 @@ pub fn scan_packages(home: &Path) -> Result<Vec<ScannedPackage>, String> {
             // supply linked packages, and a managed native input must be archived.
             if package.is_native() && (meta.is_dir() || directory != mod_list::NATIVE_DIR) {
                 return Err(crate::i18n::trf(
-                    "Pack {mod} as an .smod in the native mods folder before using it as an installed native mod.",
-                    &[("mod", &package.manifest.name)],
+                    "Put {mod} in {folder} as the .smod `cargo sunrise-mod build` packs from its source.",
+                    &[
+                        ("mod", &package.manifest.name),
+                        (
+                            "folder",
+                            &home.join(mod_list::NATIVE_DIR).display().to_string(),
+                        ),
+                    ],
                 ));
             }
             if !ids.insert(package.manifest.id.clone()) {
@@ -155,7 +161,17 @@ pub(super) fn check_browser_rows(home: &Path, packages: &[ScannedPackage]) -> Re
             continue;
         }
         let row: Row = serde_json::from_value(raw.clone()).map_err(|e| at(&path, e))?;
-        let package = by_file.get(relative).ok_or_else(|| unsettled!())?;
+        let Some(package) = by_file.get(relative) else {
+            if !index::browser_state::in_folders(file) {
+                return Err(unsettled!());
+            }
+            let target = home.join(relative);
+            match fs::symlink_metadata(&target) {
+                Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
+                Ok(_) => return Err(unsettled!()),
+                Err(e) => return Err(at(&target, e)),
+            }
+        };
         let id = &package.manifest.id;
         let id_ok = if row.mod_id.is_some() {
             row.mod_id.as_deref() == Some(id.as_str()) && row.is_v2_registry()
@@ -201,5 +217,108 @@ mod tests {
         fs::create_dir_all(archive.parent().unwrap()).unwrap();
         fs::write(archive, manifest::Package::write_files(&body, &[]).unwrap()).unwrap();
         assert!(scan_packages(home).is_err());
+    }
+
+    /// A native mod's source folder dropped into the native mods folder: Switch takes only its
+    /// package, and says how to make one and where it goes.
+    #[test]
+    fn a_native_source_folder_is_refused_with_how_to_pack_it() {
+        let root = tempfile::tempdir().unwrap();
+        let home = root.path();
+        let native = home.join(mod_list::NATIVE_DIR);
+        let source = native.join("sunny_os");
+        fs::create_dir_all(source.join("csrc")).unwrap();
+        fs::create_dir_all(source.join("src")).unwrap();
+        fs::write(source.join("Cargo.toml"), "[package]\nname='sunny_os'\n").unwrap();
+        fs::write(source.join("src/lib.rs"), "").unwrap();
+        fs::write(
+            source.join(manifest::MANIFEST),
+            format!(
+                "id='sunny_os'\nname='SunnyOS'\nversion='0.1.0'\napi='{}'\nside='both'\n[native]\ngame='26.3'\nsunrise='{}'\n",
+                manifest::API,
+                "a".repeat(40)
+            ),
+        )
+        .unwrap();
+        fs::write(source.join("build.rs"), "fn main() {}\n").unwrap();
+        fs::write(source.join("csrc/shim.c"), "int shim(void) { return 1; }\n").unwrap();
+        let error = scan_packages(home).unwrap_err();
+        assert!(error.contains("cargo sunrise-mod build"), "{error}");
+        assert!(error.contains(&native.display().to_string()), "{error}");
+    }
+
+    #[test]
+    fn missing_file_browser_row_does_not_block_play_while_corrupt_or_mismatched_present_file_still_fails(
+    ) {
+        let root = tempfile::tempdir().unwrap();
+        let home = root.path();
+        let mods = home.join(mod_list::DIR);
+        fs::create_dir_all(&mods).unwrap();
+        let body = format!(
+            "id='lantern'\nname='Lantern'\nversion='1.0.0'\napi='{}'\ncapabilities=['registries']\n",
+            manifest::API
+        );
+        let bytes = manifest::Package::write_files(&body, &[]).unwrap();
+        fs::write(mods.join("lantern.smod"), &bytes).unwrap();
+        let rows = serde_json::json!({
+            "entries": [
+                {
+                    "source": "sunrise",
+                    "project": "lantern",
+                    "slug": "lantern",
+                    "title": "Lantern",
+                    "kind": "mod",
+                    "version": "1.0.0",
+                    "number": "1.0.0",
+                    "file": format!("{}/lantern.smod", mod_list::DIR),
+                    "checksum": format!("SHA-256:{}", index::sha256(&bytes)),
+                    "page": "",
+                    "dependency": false,
+                },
+                {
+                    "source": "sunrise",
+                    "project": "ironfurnaces",
+                    "slug": "ironfurnaces",
+                    "title": "Iron Furnaces",
+                    "kind": "mod",
+                    "version": "1.0.0",
+                    "number": "1.0.0",
+                    "file": format!("{}/ironfurnaces.smod", mod_list::NATIVE_DIR),
+                    "checksum": format!("SHA-256:{}", "0".repeat(64)),
+                    "page": "",
+                    "dependency": false,
+                },
+            ]
+        });
+        fs::write(
+            home.join(index::browser_state::MANIFEST),
+            serde_json::to_vec(&rows).unwrap(),
+        )
+        .unwrap();
+
+        // Missing file for ironfurnaces must not block Play; lantern still passes.
+        let packages = scan_packages(home).unwrap();
+        check_browser_rows(home, &packages).unwrap();
+
+        // A corrupt present .smod at the claimed path still fails before Play.
+        let native = home.join(mod_list::NATIVE_DIR);
+        fs::create_dir_all(&native).unwrap();
+        let claimed = native.join("ironfurnaces.smod");
+        fs::write(&claimed, b"corrupt archive bytes").unwrap();
+        assert!(scan_packages(home).is_err());
+
+        // A non-.smod file occupying the claimed path still fails check_browser_rows.
+        fs::remove_file(&claimed).unwrap();
+        let wrong_id = format!(
+            "id='other_mod'\nname='Other'\nversion='1.0.0'\napi='{}'\ncapabilities=['registries']\n",
+            manifest::API
+        );
+        fs::write(
+            &claimed,
+            manifest::Package::write_files(&wrong_id, &[]).unwrap(),
+        )
+        .unwrap();
+        let packages = scan_packages(home).unwrap();
+        assert!(check_browser_rows(home, &packages).is_err());
     }
 }
