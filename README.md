@@ -34,13 +34,13 @@ launcher copies settings, accounts, profiles and worlds from an earlier launcher
 (`sunrise-launcher` / `sunrise`, or the legacy `horizon-fork-arismoko` folders) without modifying
 or removing them, and migrates any saved `dev.playhorizon.launcher` keychain sign-in on first use.
 
-Microsoft sign-in uses the application ID in the repository's
-`SUNRISE_MSA_CLIENT_ID` variable, which release builds read; it is not in the
-source: it is Sunrise's own Microsoft app, approved by Mojang. Launchers 1.0.0
+Microsoft sign-in uses Sunrise's own Mojang-approved Microsoft Azure public client ID,
+built into [`crates/config/src/lib.rs`](crates/config/src/lib.rs) (`config::MSA_CLIENT_ID`),
+so builds from source can sign in out of the box. `SUNRISE_MSA_CLIENT_ID` at build time
+or run time overrides it (an empty run-time value disables sign-in). Launchers 1.0.0
 and 1.0.1 were built with the Starling launcher's approved app, with its owner's
 permission.
-Accounts and tokens stay in Sunrise's own storage. A build without a
-configured ID cannot sign in. Unsigned local developer builds retain the explicit
+Accounts and tokens stay in Sunrise's own storage. Unsigned local developer builds retain the explicit
 offline single-player switch. Signed builds retain account and ownership checks.
 
 Windows builds are **not Authenticode-signed**. Windows may show “Windows protected
@@ -556,8 +556,9 @@ Tailscale access token never goes to that file: without a keychain it lasts unti
 closes. When the game starts, it gets the session in a private file it
 deletes as soon as it has read it. Sign out removes the tokens.
 
-Sign-in needs an Azure app registration: its client ID is configuration, built in from
-`SUNRISE_MSA_CLIENT_ID` (the same variable at run time overrides it; empty = not configured). How it works: [docs/microsoft-account.md](https://github.com/sunrise-org/sunrise/blob/main/docs/microsoft-account.md).
+Sign-in uses Sunrise's built-in Azure public client ID (`config::MSA_CLIENT_ID` in
+[`crates/config/src/lib.rs`](crates/config/src/lib.rs)); `SUNRISE_MSA_CLIENT_ID` at build time or
+run time overrides it (empty at run time = disabled). How it works: [docs/microsoft-account.md](https://github.com/sunrise-org/sunrise/blob/main/docs/microsoft-account.md).
 
 ## Logs and crash reports
 

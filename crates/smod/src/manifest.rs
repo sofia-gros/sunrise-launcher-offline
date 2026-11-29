@@ -150,12 +150,18 @@ pub struct Manifest {
     /// Statically linked built-in mod shipped with the game binary; carries no `[native]` source.
     #[serde(default)]
     pub builtin: bool,
+    /// Whether a built-in mod exports its Rust crate as a linkable library in the SDK.
+    /// Only valid when `builtin = true`; feature built-ins leave this `false` and never enter
+    /// the SDK.
+    #[serde(default)]
+    pub library: bool,
     /// Whether this mod starts enabled when `sunrise-mods.txt` has no `mod.<id>` line (default `true`).
     #[serde(default = "default_enabled_true")]
     pub default_enabled: bool,
-    /// Whether this built-in exports a Rust API to other mods (required for crates in `extras/libraries/`).
+    /// Legacy option keys in the game directory that enable this built-in mod once when
+    /// `sunrise-mods.txt` has no explicit preference for it yet. Accepted only with `builtin = true`.
     #[serde(default)]
-    pub library: bool,
+    pub legacy_enabled_from: Vec<LegacyEnabledFrom>,
     /// A native mod's `runtime/` files, each with its SHA-512. Not pack data.
     #[serde(default)]
     pub runtime: Option<RuntimeTable>,
@@ -169,6 +175,17 @@ pub struct Manifest {
 
 fn default_enabled_true() -> bool {
     true
+}
+
+/// One legacy option key in the game directory that enables a built-in mod once
+/// when `sunrise-mods.txt` has no explicit preference for it yet.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct LegacyEnabledFrom {
+    /// Plain filename inside the game directory (e.g. `sunrise-extras.txt`).
+    pub file: String,
+    /// Key whose `:true` line enables the built-in mod (e.g. `mouseTweaks`).
+    pub key: String,
 }
 
 /// The most `[properties]` keys a manifest may declare.
@@ -467,6 +484,11 @@ impl Manifest {
                 m.id
             ));
         }
+        if m.library && !m.builtin {
+            return Err(format!(
+                "{MANIFEST}: library = true is only allowed on built-in mods (builtin = true)"
+            ));
+        }
         if m.builtin {
             if m.native.is_some() {
                 return Err(format!(
@@ -487,6 +509,33 @@ impl Manifest {
                 return Err(format!(
                     "{MANIFEST}: a built-in mod cannot declare [runtime]"
                 ));
+            }
+        }
+        if !m.legacy_enabled_from.is_empty() {
+            if !m.builtin {
+                return Err(format!(
+                    "{MANIFEST}: legacy_enabled_from is only allowed on built-in mods (builtin = true)"
+                ));
+            }
+            for entry in &m.legacy_enabled_from {
+                if entry.file.is_empty()
+                    || entry.file.contains('/')
+                    || entry.file.contains('\\')
+                    || entry.file == "."
+                    || entry.file == ".."
+                    || entry.file.contains('\0')
+                {
+                    return Err(format!(
+                        "{MANIFEST}: legacy_enabled_from file {:?} must be a plain filename",
+                        entry.file
+                    ));
+                }
+                if entry.key.is_empty() || entry.key.contains(':') || entry.key.contains('\n') {
+                    return Err(format!(
+                        "{MANIFEST}: legacy_enabled_from key {:?} must be non-empty without ':'",
+                        entry.key
+                    ));
+                }
             }
         }
         if !m.internals.is_empty() && m.native.is_none() {
@@ -2686,5 +2735,45 @@ issues = \"http://example.org/issues\"
         )
         .unwrap_err();
         assert!(err.contains("built-in"), "{err}");
+    }
+
+    #[test]
+    fn library_flag_requires_builtin() {
+        let ok = "id = 'demo_lib'\nname = 'Demo Lib'\nversion = '1.0.0'\nside = 'both'\nbuiltin = true\nlibrary = true\n";
+        let m = Manifest::parse(ok).unwrap();
+        assert!(m.builtin && m.library);
+
+        let bad = "id = 'demo_lib'\nname = 'Demo Lib'\nversion = '1.0.0'\nside = 'both'\nlibrary = true\n";
+        let err = Manifest::parse(bad).unwrap_err();
+        assert!(
+            err.contains("library = true is only allowed on built-in mods"),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn legacy_enabled_from_requires_builtin_and_valid_file_and_key() {
+        let ok = "id = 'sunrise_probe'\nname = 'Probe'\nversion = '0.1.0'\nside = 'client'\nbuiltin = true\ndefault_enabled = false\nlegacy_enabled_from = [{ file = 'sunrise-extras.txt', key = 'mouseTweaks' }]\n";
+        let m = Manifest::parse(ok).unwrap();
+        assert_eq!(m.legacy_enabled_from.len(), 1);
+        assert_eq!(m.legacy_enabled_from[0].file, "sunrise-extras.txt");
+        assert_eq!(m.legacy_enabled_from[0].key, "mouseTweaks");
+
+        let non_builtin = "id = 'third_probe'\nname = 'Probe'\nversion = '0.1.0'\nside = 'client'\nlegacy_enabled_from = [{ file = 'sunrise-extras.txt', key = 'mouseTweaks' }]\n";
+        assert!(
+            Manifest::parse(non_builtin)
+                .unwrap_err()
+                .contains("only allowed on built-in mods")
+        );
+
+        let bad_file = ok.replace("sunrise-extras.txt", "../options.txt");
+        assert!(
+            Manifest::parse(&bad_file)
+                .unwrap_err()
+                .contains("plain filename")
+        );
+
+        let bad_key = ok.replace("mouseTweaks", "bad:key");
+        assert!(Manifest::parse(&bad_key).unwrap_err().contains("non-empty"));
     }
 }

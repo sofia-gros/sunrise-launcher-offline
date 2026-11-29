@@ -356,7 +356,10 @@ pub(crate) fn fetch_manifest(
         "Downloading the {version} version file from Mojang",
         &[("version", v)],
     ));
-    let url = format!("https://piston-meta.mojang.com/v1/packages/{sha1}/{v}.json");
+    let url = format!(
+        "{}/v1/packages/{sha1}/{v}.json",
+        crate::config::MOJANG_PISTON_META
+    );
     let body = fetch_checked(fetch, &url, sha1).map_err(|e| {
         trf(
             "Mojang's {version} version file {error}",

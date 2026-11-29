@@ -10,15 +10,15 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 
 /// Where the game's releases, Nightlies, Dev builds and mod SDKs are published, and its bugs reported.
-pub const GAME_REPO: &str = "sunrise-org/sunrise";
+pub const GAME_REPO: &str = crate::config::GAME_REPO;
 /// This launcher's own repository: its releases (what it updates itself from) and links.json.
-pub const LAUNCHER_REPO: &str = sunrise_launcher_release_verify::LAUNCHER_REPOSITORY;
+pub const LAUNCHER_REPO: &str = crate::config::LAUNCHER_REPO;
 
 /// Where a crash is reported.
 pub fn issues_url() -> String {
     format!("https://github.com/{GAME_REPO}/issues")
 }
-pub const README_URL: &str = "https://github.com/sunrise-org/sunrise-launcher/blob/main/README.md";
+pub const README_URL: &str = crate::config::README_URL;
 /// This fork: the game starts without a Microsoft account that owns it, in the window and on
 /// the command line. Offline names play with no owner at all
 /// (`account::Accounts::play_as_player`, `account::launch_for_game`), and `Settings` load with

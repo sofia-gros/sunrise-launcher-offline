@@ -453,4 +453,30 @@ mod tests {
             assert!(!resolved.extras[0].enabled, "off must win for:\n{content}");
         }
     }
+
+    #[test]
+    fn builtin_with_legacy_enabled_from_resolves_into_extras() {
+        let build = tempfile::tempdir().unwrap();
+        let home = tempfile::tempdir().unwrap();
+        write_builtin(
+            build.path(),
+            "sunrise_inventory",
+            "id = 'sunrise_inventory'\nname = 'Inventory Helpers'\nversion = '1.0.0'\n\
+             side = 'client'\nbuiltin = true\ndefault_enabled = false\n\
+             legacy_enabled_from = [{ file = 'sunrise-extras.txt', key = 'mouseTweaks' }]\n",
+        );
+
+        let resolved = resolve(build.path(), home.path());
+        assert!(resolved.error.is_none(), "{resolved:?}");
+        assert_eq!(resolved.extras.len(), 1);
+        assert_eq!(resolved.extras[0].id, "sunrise_inventory");
+        assert_eq!(resolved.extras[0].name, "Inventory Helpers");
+        assert!(!resolved.extras[0].enabled);
+
+        set_enabled(home.path(), "sunrise_inventory", true).unwrap();
+        let on = resolve(build.path(), home.path());
+        assert!(on.error.is_none(), "{on:?}");
+        assert_eq!(on.extras.len(), 1);
+        assert!(on.extras[0].enabled);
+    }
 }

@@ -65,6 +65,7 @@ Names in this table are relative to [`src/`](../src/). The binary and the shared
 | `scenery/`, `scenery/src/` | Pixel-art drawing, skies, the coast, rain, panel surfaces, and the scenery clock. |
 | `crates/addresses/`, `crates/addresses/src/` | Built-in service addresses. |
 | `crates/bench/`, `crates/bench/src/` | Benchmark report format and measurement helpers. |
+| `crates/config/`, `crates/config/src/` | Hardcoded project configuration (OAuth client ID, registry signing key, repositories, and endpoints), re-exported as `sunrise_launcher::config`. |
 | `crates/friends/`, `crates/friends/src/` | Sunrise invite code parsing. |
 | `crates/mcp/`, `crates/mcp/src/` | Shared MCP protocol and stdio transport. |
 | `crates/nbt/`, `crates/nbt/src/` | Java Edition NBT used for files such as `level.dat` and `servers.dat`. |

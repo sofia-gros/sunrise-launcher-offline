@@ -34,7 +34,7 @@ const STATE_FILE: &str = "state.json";
 
 /// The registry's index signing key, published as `registry/index-key.pub` in
 /// sunrise-org/sunrise-mods.
-pub const PRODUCTION_KEY: &str = "RWTNJaFJ4AekHG/RgVrgmJpvy9B2EaeqbdSNuseKUx2XPxaOZkChLV0q";
+pub const PRODUCTION_KEY: &str = crate::config::MOD_REGISTRY_KEY;
 
 /// Built-in minisign public keys trusted to sign the v2 mod registry catalogue.
 #[cfg(not(any(test, feature = "capture-registry-key")))]
