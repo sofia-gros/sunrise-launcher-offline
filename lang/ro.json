@@ -3165,5 +3165,11 @@
   "{value}: say dark, light or system": "{value}: spune dark, light sau system",
   "{version} fits this build · {size}": "{version} se potrivește acestui build · {size}",
   "{world} is in the Trash": "{world} este în coșul de gunoi",
-  "…what.": "…ce."
+  "…what.": "…ce.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

@@ -3165,5 +3165,11 @@
   "{value}: say dark, light or system": "{value}: sano tumma, vaalea tai järjestelmä",
   "{version} fits this build · {size}": "{version} sopii tähän koontiversioon · {size}",
   "{world} is in the Trash": "{world} on roskakorissa",
-  "…what.": "…mitä."
+  "…what.": "…mitä.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

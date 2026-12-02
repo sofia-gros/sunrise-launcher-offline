@@ -35,7 +35,7 @@ impl Launcher {
         if self.refuse_pack_play(kind) {
             return;
         }
-        if !self.account_ready() {
+        if !self.account_ready() && !self.settings.dev_offline {
             // Signing in is not pressing Play: the game waits for the next press.
             self.sign_in_to_play();
             return;

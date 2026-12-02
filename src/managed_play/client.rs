@@ -146,6 +146,15 @@ pub struct Started {
 }
 
 impl Client<'_> {
+    /// This fork's offline play: no account was accepted for this Play, and the kept
+    /// accounts start the game without one — an offline name plays, or the game's own
+    /// name does (`backend::OFFLINE_PLAY`).
+    fn offline_play(&self) -> bool {
+        self.accepted_account.is_none()
+            && crate::backend::OFFLINE_PLAY
+            && account::Accounts::load().selected().is_none()
+    }
+
     pub fn start(
         self,
         choose: impl FnOnce() -> Result<FirstBuild, String>,
@@ -185,6 +194,7 @@ impl Client<'_> {
         // requested or not, so it needs the sign-in too (as `check_build` and the spawn ask).
         if self.accepted_account.is_none()
             && (self.explicit_account || !developer_offline::requested())
+            && !self.offline_play()
         {
             return Err(StartError::Account(NoOwner::default()));
         }
@@ -216,6 +226,7 @@ impl Client<'_> {
         let check_build = |tag: &str, variant: Option<&BoundVariant>| {
             if self.accepted_account.is_none()
                 && (self.explicit_account || !developer_offline::enabled(tag))
+                && !self.offline_play()
             {
                 return Err(StartError::Account(NoOwner::default()));
             }
@@ -232,6 +243,7 @@ impl Client<'_> {
         )?;
         let tag = active.executable();
         let offline = !self.explicit_account && developer_offline::enabled(tag);
+        let offline_play = !offline && self.offline_play();
         let mut cmd = backend::client_with_resources(tag, &active.resource_path());
         instances::apply(&mut cmd, self.instance)?;
         let vars = self.instance.vars();
@@ -269,6 +281,28 @@ impl Client<'_> {
                     if offline {
                         return Ok(());
                     }
+                    if offline_play {
+                        // This fork's offline play: no account was accepted, and an
+                        // offline name plays. Its session is made here, where the account
+                        // sessions are made (#542): no session file and no developer mark —
+                        // the game starts as the offline name (`--name`, from the session's
+                        // `apply`), and LAN play and offline servers stay open to it.
+                        let session = account::session_for_game(
+                            &backend::game_home(),
+                            crate::backend::OFFLINE_PLAY,
+                        )
+                        .map_err(StartError::Account)?;
+                        *notice.borrow_mut() = session
+                            .apply(cmd)
+                            .map(|reason| {
+                                crate::i18n::trf(
+                                    "Playing offline: {reason}",
+                                    &[("reason", &reason)],
+                                )
+                            })
+                            .or_else(account::take_unsaved);
+                        return Ok(());
+                    }
                     // Account refusals stay `StartError::Account`: the window opens sign-in for
                     // them, and never reports them as a failed build.
                     let uuid = self
@@ -277,8 +311,12 @@ impl Client<'_> {
                     account::check_launch_account(&Accounts::load(), uuid)
                         .map_err(StartError::Account)?;
                     progress(Progress::SignIn);
-                    let session = account::session_for_game_accepted(&backend::game_home(), uuid)
-                        .map_err(StartError::Account)?;
+                    let session = account::session_for_game_accepted(
+                        &backend::game_home(),
+                        uuid,
+                        crate::backend::OFFLINE_PLAY,
+                    )
+                    .map_err(StartError::Account)?;
                     // Signed out while the services were asked: that session never plays.
                     if let Err(refused) = account::check_launch_account(&Accounts::load(), uuid) {
                         account::discard_launch_session(session.file);
@@ -308,7 +346,7 @@ impl Client<'_> {
                     executable: tag.into(),
                     notice,
                     registry_notices,
-                    owner: !offline,
+                    owner: !offline && !offline_play,
                 })
             }
             Err(error) => {

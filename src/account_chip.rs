@@ -89,6 +89,10 @@ pub(crate) fn rows(
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Action {
     PlayAs(String),
+    /// Play as an offline name (this fork: no account needed).
+    PlayAsOffline(String),
+    /// Play offline as the name the game made up.
+    PlayAsGameName,
     Add,
     Manage,
     Settings,
@@ -250,10 +254,19 @@ impl Launcher {
             )
     }
 
+    /// The face for a player with no account (an offline name, or the game's own name).
+    fn face_offline(&self) -> Div {
+        div()
+            .flex_none()
+            .rounded(crate::tokens::r(crate::tokens::R_SMALL))
+            .overflow_hidden()
+            .child(self.profile_heads.draw(None, FACE, self.scale, &self.theme))
+    }
+
     /// The top bar's account control: the chip, or Microsoft's sign-in button when nobody is
     /// signed in.
     pub(crate) fn account_chip(&mut self, compact: bool, cx: &mut Context<Self>) -> Stateful<Div> {
-        if self.accounts.accounts.is_empty() {
+        if self.accounts.accounts.is_empty() && self.accounts.offline.is_empty() {
             let p = palette();
             let label = tr("Sign in with Microsoft");
             // By the window's width alone, so the sidebar being open or folded doesn't change
@@ -293,7 +306,10 @@ impl Launcher {
                 .get(&a.uuid)
                 .is_some_and(|s| s.state == account::session::State::SignInRequired)
         });
-        let name = who.map_or_else(|| tr("Choose who plays").to_string(), |a| a.name.clone());
+        let name = match self.accounts.player() {
+            account::Player::Offline(name) => name,
+            _ => who.map_or_else(|| tr("Choose who plays").to_string(), |a| a.name.clone()),
+        };
         let tip_text = if signed_out {
             format!("{name} · {}", tr("Sign in again"))
         } else {
@@ -390,7 +406,9 @@ impl Launcher {
     pub(crate) fn account_action(&mut self, action: Action) {
         // Who plays is settled while a game starts: the menu stays, and says so.
         let locked_by = match &action {
-            Action::PlayAs(_) | Action::Add => true,
+            Action::PlayAs(_) | Action::PlayAsOffline(_) | Action::PlayAsGameName | Action::Add => {
+                true
+            }
             // Making it the player is what switches; the account that plays already is no switch.
             Action::ManageSkin(uuid) => self.accounts.selected.as_deref() != Some(uuid.as_str()),
             _ => false,
@@ -402,6 +420,8 @@ impl Launcher {
         self.ui.sheet = sheet_after(&action);
         match action {
             Action::PlayAs(uuid) => self.play_as(&uuid),
+            Action::PlayAsOffline(name) => self.play_as_player(account::Player::Offline(name)),
+            Action::PlayAsGameName => self.play_as_player(account::Player::GameName),
             Action::Add => {
                 self.cancel_sign_in();
                 self.sign_in_to_play();

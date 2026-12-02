@@ -36,7 +36,7 @@ pub(crate) struct Facts {
     pub stopping: bool,
     /// The game runs.
     pub running: bool,
-    /// An account is selected, or the developer's offline Play is on.
+    /// An account or an offline name is selected, or the developer's offline Play is on.
     pub signed_in: bool,
     /// The selected profile has an installed build to play.
     pub installed: bool,
@@ -586,6 +586,14 @@ pub(crate) fn location_allows_action(located: bool, busy: bool) -> bool {
     located && !busy
 }
 
+/// Whether Play has a player to start as: an account or an offline name is who plays
+/// (`Accounts::player`), or the developer's offline Play is on. The game's own made-up
+/// name is nobody the launcher chose, so it does not count: with nothing selected,
+/// Play stays off.
+fn play_has_player(accounts: &Accounts, developer_offline: bool) -> bool {
+    !matches!(accounts.player(), account::Player::GameName) || developer_offline
+}
+
 impl Launcher {
     /// The selected profile's channel, when its last build failed because the build it stays on
     /// has no mod tools any more and another build is the way on (`sdk_cache::way_on`).
@@ -685,7 +693,8 @@ impl Launcher {
         let held = self.held_update();
         let pending = active.and_then(|i| self.pending_build(i));
         Facts {
-            signed_in: self.account_ready(),
+            signed_in: self.account_ready()
+                || matches!(self.accounts.player(), account::Player::Offline(_)),
             installed: active.and_then(|i| self.version_of(i)).is_some(),
             switch_build: pending.as_ref().map(|tag| !self.installed.contains(tag)),
             located: !self.location_unavailable,
@@ -896,6 +905,12 @@ impl Launcher {
                 self.play_detail = None;
                 self.accounts = Accounts::load();
                 self.load_auth_statuses(false);
+                if result.as_ref().is_err() {
+                    // A failed first play may still have installed the build it then
+                    // failed to prepare: refresh the installed list here too, not only
+                    // on success, so Home stops offering to install what is on disk.
+                    self.refresh_installed();
+                }
                 match *result {
                     Ok(game) => {
                         self.client_error = game.notice;

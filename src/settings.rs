@@ -387,6 +387,7 @@ impl Launcher {
             self.save_proxy();
         }
         self.corners_focused = self.corners_focus.is_focused(window);
+        self.offline_focused = self.offline_focus.is_focused(window);
         let section = self.ui.settings.section;
         let folded = self.settings_folded();
         let scroll = crate::widgets::scrolls::scrolls("settings");

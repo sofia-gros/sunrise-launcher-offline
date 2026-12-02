@@ -286,6 +286,84 @@ impl Launcher {
             }))
     }
 
+
+    /// One offline name's row: the face, the name with "Offline name" under it, and the tick
+    /// when it is the one that plays. No submenu: an offline name has no account to manage.
+    fn offline_row(&self, n: usize, name: String, cx: &mut Context<Self>) -> Stateful<Div> {
+        let p = palette();
+        let plays = self.accounts.player() == account::Player::Offline(name.clone());
+        let gone = name.clone();
+        div()
+            .id(ElementId::named_usize("account-menu-offline", n))
+            .reach()
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .h(px(ACCOUNT_ROW))
+            .pl(px(30.))
+            .pr(px(10.))
+            .rounded(crate::tokens::r(crate::tokens::R_SMALL))
+            .cursor_pointer()
+            .hover(|s| s.bg(rgb(p.hover)))
+            .child(self.face_offline())
+            .child(crate::widgets::label::name_over(
+                name,
+                tokens::LABEL,
+                Some((SharedString::from(tr("Offline name")), p.muted)),
+            ))
+            .children(
+                plays.then(|| crate::widgets::icons::line("tick-02", 16., rgb(p.accent_ink).into())),
+            )
+            .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
+                if *hovered {
+                    this.sub_close_now(cx);
+                }
+            }))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.account_action(Action::PlayAsOffline(gone.clone()));
+                cx.notify();
+            }))
+    }
+
+    /// The game's own name as a row, offered while offline names exist: play with no name
+    /// chosen here at all.
+    fn game_name_row(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        let p = palette();
+        let plays = self.accounts.player() == account::Player::GameName;
+        div()
+            .id("account-menu-game-name")
+            .reach()
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .h(px(ACCOUNT_ROW))
+            .pl(px(30.))
+            .pr(px(10.))
+            .rounded(crate::tokens::r(crate::tokens::R_SMALL))
+            .cursor_pointer()
+            .hover(|s| s.bg(rgb(p.hover)))
+            .child(self.face_offline())
+            .child(crate::widgets::label::name_over(
+                tr("The game's own name").to_string(),
+                tokens::LABEL,
+                None,
+            ))
+            .children(
+                plays.then(|| crate::widgets::icons::line("tick-02", 16., rgb(p.accent_ink).into())),
+            )
+            .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
+                if *hovered {
+                    this.sub_close_now(cx);
+                }
+            }))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.account_action(Action::PlayAsGameName);
+                cx.notify();
+            }))
+    }
+
     /// The actions for `row`'s account, in a card beside the menu. None until a row is open.
     fn account_submenu(&self, right: f32, cx: &mut Context<Self>) -> Option<AnyElement> {
         let p = palette();
@@ -366,6 +444,13 @@ impl Launcher {
             .enumerate()
         {
             list = list.child(self.account_row(n, row, cx));
+        }
+        // This fork's offline names, and the game's own name, are "Play as" rows too.
+        for (n, name) in self.accounts.offline.clone().into_iter().enumerate() {
+            list = list.child(self.offline_row(n, name, cx));
+        }
+        if !self.accounts.offline.is_empty() {
+            list = list.child(self.game_name_row(cx));
         }
         let submenu = self.account_submenu(right, cx);
         let act = |id: &'static str, icon: &'static str, label: &str, action: Action| {
