@@ -251,17 +251,16 @@ impl Launcher {
             if !plays {
                 let who = name.clone();
                 actions = actions.child(
-                    button(ElementId::named_usize("alt-offline-play", i), tr("Play as")).on_click(
-                        cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    secondary(ElementId::named_usize("alt-offline-play", i), tr("Play as"))
+                        .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.play_as_player(account::Player::Offline(who.clone()));
                             cx.notify();
-                        }),
-                    ),
+                        })),
                 );
             }
             let gone = name.clone();
             actions = actions.child(
-                button(
+                secondary(
                     ElementId::named_usize("alt-offline-remove", i),
                     tr("Remove"),
                 )
@@ -287,6 +286,7 @@ impl Launcher {
                 self.offline_focused,
                 &self.offline_input,
                 "Builder_1",
+                tokens::FIELD,
                 |this| &mut this.offline_input,
                 |_| {},
                 cx,
@@ -296,7 +296,7 @@ impl Launcher {
             tr("Add an offline name"),
             tr("3 to 16 letters, digits or _."),
             div().flex().items_center().gap(px(6.)).child(field).child(
-                button("alt-offline-add", tr("Add")).on_click(cx.listener(
+                secondary("alt-offline-add", tr("Add")).on_click(cx.listener(
                     |this, _: &ClickEvent, _, cx| {
                         let name = this.offline_input.text().trim().to_string();
                         this.add_offline_name(name);

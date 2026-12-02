@@ -17,6 +17,8 @@ fn three(selected: Option<&str>) -> Accounts {
             account("c3", "Cinder"),
         ],
         selected: selected.map(Into::into),
+        offline: Vec::new(),
+        offline_selected: None,
     }
 }
 
