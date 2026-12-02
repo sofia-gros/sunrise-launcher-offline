@@ -2614,5 +2614,11 @@
   "Could not back up {name}: {error}": "Αδυναμία δημιουργίας αντιγράφων ασφαλείας{name}:{error}",
   "Profile game build: not played yet; it stays on {build}": "Δημιουργία παιχνιδιού προφίλ: δεν έχει παιχτεί ακόμα· παραμένει σε{build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Δημιουργία παιχνιδιού προφίλ: δεν έχει παίξει ακόμα; ακολουθεί το νεότερο{channel}κατασκευή",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Κάθε εγκατεστημένη κατασκευή που ονομάζεται για αυτά τα mods ({version}) κατέχει άλλα mods ή άλλαξε μετά την εγκατάστασή του. Απομακρύνετε τα και μετά ξαναφτιάξτε τα."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Κάθε εγκατεστημένη κατασκευή που ονομάζεται για αυτά τα mods ({version}) κατέχει άλλα mods ή άλλαξε μετά την εγκατάστασή του. Απομακρύνετε τα και μετά ξαναφτιάξτε τα.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

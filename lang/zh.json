@@ -2621,5 +2621,11 @@
   "Could not back up {name}: {error}": "无法备份 {name}：{error}",
   "Profile game build: not played yet; it stays on {build}": "配置文件游戏构建：尚未游玩；保持使用 {build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "配置文件游戏构建：尚未游玩；跟随 {channel} 的最新构建",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "每个以这些模组命名的已安装构建（{version}）都包含其他模组，或在安装后被修改过。请移除这些构建，再重新构建。"
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "每个以这些模组命名的已安装构建（{version}）都包含其他模组，或在安装后被修改过。请移除这些构建，再重新构建。",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

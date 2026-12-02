@@ -2621,5 +2621,11 @@
   "Could not back up {name}: {error}": "{name}을(를) 백업하지 못했습니다: {error}",
   "Profile game build: not played yet; it stays on {build}": "프로필의 게임 빌드: 아직 플레이하지 않았으며 {build}에 고정되어 있습니다",
   "Profile game build: not played yet; it follows the newest {channel} build": "프로필의 게임 빌드: 아직 플레이하지 않았으며 {channel}의 최신 빌드를 사용합니다",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "이 모드 이름으로 설치된 모든 빌드({version})에 다른 모드가 포함되어 있거나 설치 후 변경되었습니다. 제거한 뒤 다시 빌드하세요."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "이 모드 이름으로 설치된 모든 빌드({version})에 다른 모드가 포함되어 있거나 설치 후 변경되었습니다. 제거한 뒤 다시 빌드하세요.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

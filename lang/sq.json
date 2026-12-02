@@ -2621,5 +2621,11 @@
   "Could not back up {name}: {error}": "I pamundur shtimi i përdoruesit{name}:{error}",
   "Profile game build: not played yet; it stays on {build}": "Ndërtimi i lojës së profilit: nuk është luajtur ende; ajo qëndron në{build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Ndërtimi i lojës së profilit: nuk është luajtur ende; ndjek më të riun{channel}Gjenero",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Çdo instalim i emëruar për këto mod ({version}) mban moda të tjera ose është ndryshuar pasi është instaluar. Hiqi, pastaj ndërto përsëri."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Çdo instalim i emëruar për këto mod ({version}) mban moda të tjera ose është ndryshuar pasi është instaluar. Hiqi, pastaj ndërto përsëri.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

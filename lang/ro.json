@@ -2620,5 +2620,11 @@
   "Could not back up {name}: {error}": "Nu s-a putut face backup {name}: {error}",
   "Profile game build: not played yet; it stays on {build}": "Construirea jocului de profil: nejucat încă; rămâne pe {build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Construirea jocului de profil: nejucat încă; Urmează cea mai nouă versiune {channel}",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Fiecare versiune instalată numită pentru aceste moduri ({version}) deține alte moduri sau a fost schimbată după ce a fost instalată. Scoateți-le, apoi construiți din nou."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Fiecare versiune instalată numită pentru aceste moduri ({version}) deține alte moduri sau a fost schimbată după ce a fost instalată. Scoateți-le, apoi construiți din nou.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

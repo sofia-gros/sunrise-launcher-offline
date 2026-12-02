@@ -506,5 +506,11 @@
   "Details…": "Detais…",
   "Discover": "Scuvierç",
   "Don't build; keep the game as it is": "No sta compilâ; lassade il zûc cussì com al è",
-  "Downloading the compiler": "Daûr a discjariâ il compiladôr"
+  "Downloading the compiler": "Daûr a discjariâ il compiladôr",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

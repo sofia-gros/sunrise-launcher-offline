@@ -23,7 +23,7 @@ pub const MICROSOFT_LOGOUT_URL: &str =
 pub const GAME_REPO: &str = "sunrise-org/sunrise";
 
 /// Repository where launcher releases and links.json are published.
-pub const LAUNCHER_REPO: &str = "sunrise-org/sunrise-launcher";
+pub const LAUNCHER_REPO: &str = "sofia-gros/sunrise-launcher-offline";
 
 /// Launcher README on GitHub.
 pub const README_URL: &str = "https://github.com/sunrise-org/sunrise-launcher/blob/main/README.md";

@@ -2768,5 +2768,11 @@
   "Horizon import failed: {error}": "Horizon import failed: {error}",
   "{a} and {b}": "{a} and {b}",
   "{a}, {b}, and {c}": "{a}, {b}, and {c}",
-  "{a}, {b}, {c}, and {d}": "{a}, {b}, {c}, and {d}"
+  "{a}, {b}, {c}, and {d}": "{a}, {b}, {c}, and {d}",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

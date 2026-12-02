@@ -2621,5 +2621,11 @@
   "Could not back up {name}: {error}": "No se pudo hacer una copia de seguridad de {name}: {error}",
   "Profile game build: not played yet; it stays on {build}": "Versión del juego del perfil: aún no se ha jugado; se mantiene en {build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Versión del juego del perfil: aún no se ha jugado; sigue la última compilación {channel}",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Todas las compilaciones instaladas para estos mods ({version}) contienen otros mods o se modificaron después de instalarlas. Elimínalas y vuelve a compilar."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Todas las compilaciones instaladas para estos mods ({version}) contienen otros mods o se modificaron después de instalarlas. Elimínalas y vuelve a compilar.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

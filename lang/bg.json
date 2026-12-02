@@ -2621,5 +2621,11 @@
   "Could not back up {name}: {error}": "Грешка при връщане{name}:{error}",
   "Profile game build: not played yet; it stays on {build}": "Профил за изграждане на игра: не се играе още; тя остава на{build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Профил игра изграждане: все още не е игран; тя следва най-новия{channel}изграждане",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Всяка инсталирана конструкция, наречена за тези модове ({version}) държи други модове или е бил променен след като е бил инсталиран. Премахнете ги и след това направете отново."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Всяка инсталирана конструкция, наречена за тези модове ({version}) държи други модове или е бил променен след като е бил инсталиран. Премахнете ги и след това направете отново.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

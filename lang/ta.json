@@ -516,5 +516,11 @@
   "Details…": "விவரங்கள்…",
   "Discover": "கண்டறி",
   "Don't build; keep the game as it is": "உருவாக்க வேண்டாம்; கேமை அப்படியே வைத்திரு",
-  "Downloading the compiler": "தொகுப்பி பதிவிறக்கப்படுகிறது"
+  "Downloading the compiler": "தொகுப்பி பதிவிறக்கப்படுகிறது",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

@@ -2619,5 +2619,11 @@
   "Could not back up {name}: {error}": "Nie je možné zálohovať{name}:{error}",
   "Profile game build: not played yet; it stays on {build}": "Profilová hra buduje: zatiaľ sa nehrala; zostáva{build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Profile game build: doteraz nehrané; nasleduje najnovšia{channel}stavať",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Každá nainštalovaná budova pomenovaná pre tieto mody ({version}) drží iné mody alebo bol zmenený po inštalácii. Odstráňte ich, potom postavte znova."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Každá nainštalovaná budova pomenovaná pre tieto mody ({version}) drží iné mody alebo bol zmenený po inštalácii. Odstráňte ich, potom postavte znova.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

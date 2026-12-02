@@ -2621,5 +2621,11 @@
   "Could not back up {name}: {error}": "Не удалось создать резервную копию {name}: {error}",
   "Profile game build: not played yet; it stays on {build}": "Сборка игры профиля: ещё не запускалась; останется на {build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Сборка игры профиля: ещё не запускалась; будет следовать за последней сборкой канала {channel}",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Во всех установленных сборках {version}, указанных для этих модов, есть другие моды или они изменились после установки. Удалите их и соберите снова."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Во всех установленных сборках {version}, указанных для этих модов, есть другие моды или они изменились после установки. Удалите их и соберите снова.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

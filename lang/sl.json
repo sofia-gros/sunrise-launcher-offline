@@ -1304,5 +1304,11 @@
   "Couldn't read the selected source.": "Ni mogel prebrati izbranega vira.",
   "Duplicate mod {mod} in the selected packages.": "Podvoji mod.{mod}v izbranih paketih.",
   "Enter a GitHub link.": "Vnesite povezavo GitHub.",
-  "File: {file} · Sunrise cannot verify who built this file or where it came from.": "Datoteka:{file}·Sunrisene more preveriti, kdo je zgradil to datoteko ali od kod je prišla."
+  "File: {file} · Sunrise cannot verify who built this file or where it came from.": "Datoteka:{file}·Sunrisene more preveriti, kdo je zgradil to datoteko ali od kod je prišla.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

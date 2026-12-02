@@ -283,6 +283,7 @@ impl Launcher {
         self.args_focused = self.args_focus.is_focused(window);
         self.proxy_focused = self.proxy_focus.is_focused(window);
         self.corners_focused = self.corners_focus.is_focused(window);
+        self.offline_focused = self.offline_focus.is_focused(window);
         let section = self.ui.settings.section;
         let scroll = crate::frame::scrolls("settings");
         let mut nav = div()

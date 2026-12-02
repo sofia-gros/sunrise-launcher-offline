@@ -522,5 +522,11 @@
   "Details…": "Pojedinosti…",
   "Discover": "Otkrij",
   "Don't build; keep the game as it is": "Nemoj izgrađivati; ostavi igru kakva jest",
-  "Downloading the compiler": "Preuzimanje prevoditelja"
+  "Downloading the compiler": "Preuzimanje prevoditelja",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

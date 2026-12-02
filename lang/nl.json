@@ -2621,5 +2621,11 @@
   "Could not back up {name}: {error}": "Kan geen back-up maken van {name}: {error}",
   "Profile game build: not played yet; it stays on {build}": "Profielgame-build: nog niet gespeeld; het blijft op {build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Profiel game build: nog niet gespeeld; het volgt de nieuwste {channel}-build",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Elke geïnstalleerde build genoemd naar deze mods ({version}) bevat andere mods of is gewijzigd nadat deze was geïnstalleerd. Verwijder ze en bouw opnieuw."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Elke geïnstalleerde build genoemd naar deze mods ({version}) bevat andere mods of is gewijzigd nadat deze was geïnstalleerd. Verwijder ze en bouw opnieuw.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

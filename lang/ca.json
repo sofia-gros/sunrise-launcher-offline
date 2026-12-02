@@ -2620,5 +2620,11 @@
   "Could not back up {name}: {error}": "No s'ha pogut fer una còpia de seguretat de {name}: {error}",
   "Profile game build: not played yet; it stays on {build}": "Perfil de creació del joc: encara no s'ha jugat; es manté a {build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Construcció del joc de perfil: encara no s'ha jugat; segueix la versió {channel} més recent",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Cada construcció instal·lada anomenada per a aquests mods ({version}) conté altres modificacions o s'ha canviat després d'instal·lar-la. Traieu-los i torneu a construir-los."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Cada construcció instal·lada anomenada per a aquests mods ({version}) conté altres modificacions o s'ha canviat després d'instal·lar-la. Traieu-los i torneu a construir-los.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

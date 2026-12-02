@@ -2621,5 +2621,11 @@
   "Could not back up {name}: {error}": "Kunne ikke bakke op{name}:{error}",
   "Profile game build: not played yet; it stays on {build}": "Profil spil build: ikke spillet endnu; det forbliver på{build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Profil spil build: ikke spillet endnu; det følger den nyeste{channel}bygge",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Hver installeret bygge navngivet for disse mods ({version}) indeholder andre mods eller blev ændret efter det blev installeret. Fjern dem og byg dem igen."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Hver installeret bygge navngivet for disse mods ({version}) indeholder andre mods eller blev ændret efter det blev installeret. Fjern dem og byg dem igen.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }

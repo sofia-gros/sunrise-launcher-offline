@@ -2621,5 +2621,11 @@
   "Could not back up {name}: {error}": "Tidak dapat mencadangkan {name}: {error}",
   "Profile game build: not played yet; it stays on {build}": "Pembuatan game profil: belum dimainkan; tetap di {build}",
   "Profile game build: not played yet; it follows the newest {channel} build": "Pembuatan game profil: belum dimainkan; ini mengikuti build {channel} terbaru",
-  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Setiap build terinstal yang diberi nama untuk mod ini ({version}) berisi mod lain atau diubah setelah diinstal. Hapus, lalu buat lagi."
+  "Every installed build named for these mods ({version}) holds other mods or was changed after it was installed. Remove them, then build again.": "Setiap build terinstal yang diberi nama untuk mod ini ({version}) berisi mod lain atau diubah setelah diinstal. Hapus, lalu buat lagi.",
+  "Offline name": "Offline name",
+  "Offline names": "Offline names",
+  "Add an offline name": "Add an offline name",
+  "The game's own name": "The game's own name",
+  "Play without a Microsoft account. The game still comes from your own install.": "Play without a Microsoft account. The game still comes from your own install.",
+  "3 to 16 letters, digits or _.": "3 to 16 letters, digits or _."
 }
