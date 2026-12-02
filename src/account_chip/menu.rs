@@ -286,7 +286,6 @@ impl Launcher {
             }))
     }
 
-
     /// One offline name's row: the face, the name with "Offline name" under it, and the tick
     /// when it is the one that plays. No submenu: an offline name has no account to manage.
     fn offline_row(&self, n: usize, name: String, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -313,7 +312,8 @@ impl Launcher {
                 Some((SharedString::from(tr("Offline name")), p.muted)),
             ))
             .children(
-                plays.then(|| crate::widgets::icons::line("tick-02", 16., rgb(p.accent_ink).into())),
+                plays
+                    .then(|| crate::widgets::icons::line("tick-02", 16., rgb(p.accent_ink).into())),
             )
             .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
                 if *hovered {
@@ -351,7 +351,8 @@ impl Launcher {
                 None,
             ))
             .children(
-                plays.then(|| crate::widgets::icons::line("tick-02", 16., rgb(p.accent_ink).into())),
+                plays
+                    .then(|| crate::widgets::icons::line("tick-02", 16., rgb(p.accent_ink).into())),
             )
             .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
                 if *hovered {
