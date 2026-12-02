@@ -589,7 +589,10 @@ pub(crate) fn location_allows_action(located: bool, busy: bool) -> bool {
 /// Whether Play has a player to start as: an account or an offline name is who plays
 /// (`Accounts::player`), or the developer's offline Play is on. The game's own made-up
 /// name is nobody the launcher chose, so it does not count: with nothing selected,
-/// Play stays off.
+/// Play stays off. Production reads this through `Facts::signed_in` (upstream's
+/// `account_ready` plus the offline-name clause); this helper remains for its tests,
+/// which pin the truth table.
+#[cfg(test)]
 fn play_has_player(accounts: &Accounts, developer_offline: bool) -> bool {
     !matches!(accounts.player(), account::Player::GameName) || developer_offline
 }
