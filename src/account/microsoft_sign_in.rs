@@ -42,16 +42,18 @@ pub struct Endpoints {
 
 impl Endpoints {
     pub fn live() -> Self {
-        // Development builds only: `SUNRISE_MSA_MICROSOFT_ENDPOINT` points the device-code and
-        // token requests at a local mock, to see and screenshot the sign-in panel.
+        // Development and test builds only: `SUNRISE_MSA_MICROSOFT_ENDPOINT` points the
+        // device-code and token requests at a local mock, to see and screenshot the sign-in
+        // panel. A release test build has `debug_assertions` off, so tests count too, or the
+        // loopback fixtures would sign in against the live service.
         let microsoft = std::env::var("SUNRISE_MSA_MICROSOFT_ENDPOINT")
             .ok()
-            .filter(|_| cfg!(debug_assertions));
+            .filter(|_| cfg!(any(test, debug_assertions)));
         // The same for the Minecraft services (the profile, its skin and capes), to see and
         // screenshot the Skins tab against a local mock.
         let minecraft = std::env::var("SUNRISE_MINECRAFT_SERVICES_ENDPOINT")
             .ok()
-            .filter(|_| cfg!(debug_assertions));
+            .filter(|_| cfg!(any(test, debug_assertions)));
         Self::at(microsoft.as_deref(), minecraft.as_deref())
     }
 

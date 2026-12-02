@@ -1419,6 +1419,72 @@ fn prebuilt_route_rejects_noncanonical_work_executables_and_requires_joined_patc
 }
 
 #[test]
+fn engine_route_installs_runtime_slice_libraries_reported_from_the_joined_package() {
+    let dir = tempfile::tempdir().unwrap();
+    let stage = Workspace::new(dir.path()).unwrap();
+    let package = Package::at(&dir.path().join("package"));
+    let rust = crate::rust_toolchain::Toolchain {
+        dir: dir.path().join("rust"),
+        host: crate::rust_toolchain::hosts().first().unwrap(),
+    };
+    let work = stage.work();
+    let binary = package.runtime.join("bin").join(crate::backend::CLIENT);
+    // The engine route compiles against the joined package and reports its runtime
+    // libraries there; the file is the runtime slice's own, linked or copied in.
+    let slice = package.runtime.join("deps/libmod_api.so");
+    let joined = work.join("prebuilt-package/deps/libmod_api.so");
+    let patch = work.join("prebuilt-build/rustc-fixture/libsunrise_patch.so");
+    for (file, bytes) in [
+        (&binary, b"game".as_slice()),
+        (&slice, b"runtime slice bytes"),
+        (&joined, b"runtime slice bytes"),
+        (&patch, b"patched functions"),
+    ] {
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, bytes).unwrap();
+    }
+    let rust_version = crate::rust_toolchain::VERSION;
+    let built = |joined_bytes: &[u8]| {
+        fs::write(&joined, joined_bytes).unwrap();
+        tool::Built {
+            route: tool::CheckRoute::Prebuilt,
+            binary: binary.clone(),
+            libraries: vec![joined.clone(), patch.clone()],
+            packages: Vec::new(),
+            records: vec![tool::LibraryRecord {
+                file: "libsunrise_patch.so".into(),
+                sha256: sha256_file(&patch).unwrap(),
+                kind: tool::LibraryKind::Patch,
+                mod_id: "sunrise_patch".into(),
+                identity: format!("fixture-build sunrise_patch 0 {rust_version} unwind"),
+            }],
+            mods: Vec::new(),
+            internals: Default::default(),
+        }
+    };
+    let verify = |built: &tool::Built| {
+        stage.verify_outputs(
+            built,
+            &package,
+            &rust,
+            Some(tool::CheckRoute::Prebuilt),
+            "fixture-build",
+            std::iter::empty(),
+        )
+    };
+    let accepted = verify(&built(b"runtime slice bytes")).unwrap();
+    assert_eq!(accepted.len(), 2);
+    let library = accepted
+        .iter()
+        .find(|file| file.name == "libmod_api.so")
+        .unwrap();
+    // The runtime slice's file is installed, not the copy the tool wrote.
+    assert_eq!(library.source, slice);
+    // A joined copy the slice doesn't hold is still refused.
+    assert!(verify(&built(b"different bytes")).is_err());
+}
+
+#[test]
 fn verify_packages_installs_unflattened_tree_and_refuses_traversal() {
     let dir = tempfile::tempdir().unwrap();
     let stage = Workspace::new(dir.path()).unwrap();

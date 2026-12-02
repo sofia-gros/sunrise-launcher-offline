@@ -464,6 +464,23 @@ impl Workspace {
         };
         let cargo_home = self.cargo_home();
         let joined_runtime = whole.join("deps");
+        // The engine route compiles against the joined package, so its runtime libraries are
+        // reported from `prebuilt-package/deps` rather than the slice. Each is the runtime
+        // slice's own file linked in (copied where a link can't be made): install the slice's
+        // file once the joined copy is proved to hold the same bytes. The registry route's
+        // joined libraries are handled below, with its Cargo target.
+        let from_runtime_slice = |file: &Path| -> Option<PathBuf> {
+            let relative = file.strip_prefix(&joined_runtime).ok()?;
+            let mut parts = relative.components();
+            let (Some(Component::Normal(name)), None) = (parts.next(), parts.next()) else {
+                return None;
+            };
+            let slice = package.runtime.join("deps").join(name);
+            (regular_under(&package.runtime, &slice).is_ok()
+                && regular_under(&work, file).is_ok()
+                && sha256_file(file).ok()? == sha256_file(&slice).ok()?)
+            .then_some(slice)
+        };
         let stamped_names: BTreeSet<_> =
             built.records.iter().map(|row| row.file.as_str()).collect();
         let mut files = BTreeMap::new();
@@ -501,9 +518,14 @@ impl Workspace {
                     && file == mingw.join(name)
                     && regular_under(&mingw, &file).is_ok()
             };
+            let sliced = (!stamped && dynamic && runtime_binary)
+                .then(|| from_runtime_slice(&file))
+                .flatten();
             let source = if stamped {
                 regular_under(&work, &file)?;
                 file.clone()
+            } else if let Some(slice) = sliced {
+                slice
             } else if dynamic
                 && ((joined_binary
                     && file.starts_with(&joined_runtime)
@@ -516,6 +538,14 @@ impl Workspace {
             } else if let Some(target) = registry_target.as_ref().filter(|_| dependency) {
                 registry_library(&work, target, &cargo_home, &file)?
             } else {
+                // Which library, and from where: none of the places a built library may come
+                // from holds it.
+                let _ = super::append_log(&format!(
+                    "The build tool reported a library from an unexpected place: {name} in {}",
+                    file.parent()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_default()
+                ));
                 return Err(invalid());
             };
             let sha256 = sha256_file(&source).map_err(io::Error::other)?;
@@ -699,8 +729,15 @@ fn remove_slot_log(work: &Path) -> io::Result<()> {
     dir.remove_file("build.log")
 }
 
+/// The SDK's output failed a check. The message names the check's line, so a report or build
+/// log says which of the many checks it was.
+#[track_caller]
 fn invalid() -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidData, "invalid native SDK output")
+    let at = std::panic::Location::caller();
+    io::Error::new(
+        io::ErrorKind::InvalidData,
+        format!("invalid native SDK output (check at line {})", at.line()),
+    )
 }
 
 // The SDK preserves linked library basenames (e.g. libx.so -> libx.so.1). Only a

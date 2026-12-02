@@ -37,14 +37,24 @@ impl Launcher {
             .is_some_and(|instance| self.mods.installs.accepts_play(instance))
     }
 
+    pub(crate) fn registry_play_queued(&self) -> bool {
+        self.selected_instance().is_some_and(|instance| {
+            self.mods
+                .installs
+                .play
+                .as_ref()
+                .is_some_and(|(home, intent)| {
+                    *home == instance.home && intent.matches_profile(instance)
+                })
+        })
+    }
+
     pub(crate) fn defer_registry_play(
         &mut self,
         instance: &instances::Instance,
         intent: launcher_play::PlayIntent,
     ) {
-        if self.mods.installs.defer_play(instance, intent) {
-            self.open_sheet(crate::sheets::Sheet::RegistryPlay);
-        }
+        self.mods.installs.defer_play(instance, intent);
     }
 
     pub(crate) fn github_target(&self) -> Result<GithubTarget, String> {
@@ -165,17 +175,19 @@ impl Launcher {
         card: String,
         ids: Vec<String>,
         displayed_names: BTreeMap<String, String>,
-    ) -> Result<(), String> {
+    ) -> Result<bool, String> {
         if ids.is_empty() {
-            return Ok(());
+            return Ok(false);
         }
+        // Signed out, Install opens the sign-in, as Play does; the next press installs.
         if kind == Kind::InstallV2
             && !install_has_player(
                 &self.accounts,
                 sunrise_launcher::developer_offline::selected(),
             )
         {
-            return Err(tr("Installs after you sign in").into());
+            self.sign_in_to_install();
+            return Ok(false);
         }
         if let Some(why) = self.mods_locked() {
             return Err(why.into());
@@ -206,7 +218,7 @@ impl Launcher {
             picks: None,
         });
         self.start_registry_queue();
-        Ok(())
+        Ok(true)
     }
 
     pub(in crate::mods_page) fn start_registry_queue(&mut self) -> bool {
@@ -287,6 +299,7 @@ impl Launcher {
             target: request.target.clone(),
             requests: vec![request.view.clone()],
             stage: InstallProgress::Checking,
+            details: details::Details::new(&request.profile.name),
             eta: crate::eta::StageEta::default(),
             cancellation: cancellation.clone(),
             source,
@@ -360,7 +373,11 @@ impl Launcher {
                     .ok()
                     .and_then(|()| answer.recv().ok().flatten())
             };
+            let detail = |detail| {
+                let _ = post(Worker::Detail(detail));
+            };
             let v2_hooks = V2Hooks {
+                detail: Some(&detail),
                 install: hooks,
                 choose_provider: Some(&choose_provider),
                 confirm_publisher_change: Some(&confirm_publisher_change),
@@ -370,7 +387,10 @@ impl Launcher {
                     &request.profile_target,
                     request.identity,
                     ids.clone(),
-                    V2InstallOptions::default(),
+                    V2InstallOptions {
+                        defer_additions: true,
+                        ..V2InstallOptions::default()
+                    },
                     choose,
                     v2_hooks,
                 ),

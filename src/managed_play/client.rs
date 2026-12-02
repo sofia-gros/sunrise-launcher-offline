@@ -45,6 +45,12 @@ pub enum StartError {
     Other(String),
 }
 
+impl From<crate::instances::ProfileError> for StartError {
+    fn from(error: crate::instances::ProfileError) -> Self {
+        Self::Other(error.into())
+    }
+}
+
 impl From<String> for StartError {
     fn from(error: String) -> Self {
         Self::Other(error)
@@ -183,8 +189,11 @@ impl Client<'_> {
         if self.instance.kind == instances::Kind::Pack {
             return Err(unsettled!().into());
         }
+        // Asked before anything downloads or builds: a Play that can't sign in stops here, not
+        // after the game was installed. An account picked in the chip plays online, offline
+        // requested or not, so it needs the sign-in too (as `check_build` and the spawn ask).
         if self.accepted_account.is_none()
-            && !developer_offline::requested()
+            && (self.explicit_account || !developer_offline::requested())
             && !self.offline_play()
         {
             return Err(StartError::Account(NoOwner::default()));
@@ -216,7 +225,7 @@ impl Client<'_> {
         };
         let check_build = |tag: &str, variant: Option<&BoundVariant>| {
             if self.accepted_account.is_none()
-                && !developer_offline::enabled(tag)
+                && (self.explicit_account || !developer_offline::enabled(tag))
                 && !self.offline_play()
             {
                 return Err(StartError::Account(NoOwner::default()));
@@ -383,7 +392,7 @@ impl Client<'_> {
                     // Verify both the old resources and the preparer before replacing them.
                     old.verify_binaries()?;
                     old.resources
-                        .verify(old.base())
+                        .verify_full(old.base())
                         .map_err(StartError::Snapshot)?;
                     progress(Progress::Prepare);
                     Some(super::Resources::for_play_with(
@@ -391,6 +400,7 @@ impl Client<'_> {
                         profile.handoff(),
                         &|line| emit_prepare_line(&progress, line),
                         &|line| progress(Progress::Line(line)),
+                        Some(cancellation),
                     )?)
                 }
                 Err(issue) => return Err(issue.message(|| unsettled!()).into()),
@@ -427,15 +437,18 @@ impl Client<'_> {
         }
 
         let ready = (|| {
-            let first = profile.begin_first(choose, |fraction| {
-                progress(Progress::Download(fraction));
-            })?;
+            let first = profile.begin_first_cancellable(
+                choose,
+                |fraction| progress(Progress::Download(fraction)),
+                Some(cancellation),
+            )?;
             check_build(first.base(), first.variant().as_ref())?;
             progress(Progress::Prepare);
-            let prepared = first
-                .prepare_with(&|line| emit_prepare_line(&progress, line), &|line| {
-                    progress(Progress::Line(line))
-                })?;
+            let prepared = first.prepare_with(
+                &|line| emit_prepare_line(&progress, line),
+                &|line| progress(Progress::Line(line)),
+                Some(cancellation),
+            )?;
             let (image, notices) = {
                 let _manifest = game_lock(&home)?;
                 super::recover_game_install(&home).map_err(StartError::Journal)?;
